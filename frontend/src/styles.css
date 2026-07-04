@@ -184,6 +184,9 @@ input {
   display: flex;
   min-height: 100vh;
   flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 .navbar {
@@ -358,6 +361,9 @@ main {
 .hero-image-card {
   position: relative;
   min-height: 260px;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
   border-radius: 1.75rem;
   background: linear-gradient(135deg, rgba(247, 235, 206, 0.92), rgba(255, 255, 255, 0.92));
   overflow: hidden;
@@ -1143,6 +1149,13 @@ main {
   padding: 0.6rem;
   display: grid;
   gap: 0.6rem;
+}
+
+.world-map-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  max-width: 100%;
 }
 
 .map-glow {
@@ -2009,7 +2022,8 @@ main {
     position: fixed;
     top: 0;
     right: 0;
-    width: min(88vw, 320px);
+    width: min(320px, calc(100vw - 1rem));
+    max-width: calc(100vw - 1rem);
     height: 100vh;
     background: var(--navbar-bg);
     padding: 5rem 1.25rem 1.5rem;
@@ -2057,6 +2071,9 @@ main {
   .hero-panel,
   .summaries-hero {
     padding: 1.2rem;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
   }
 
   .article-card {
@@ -2196,6 +2213,10 @@ main {
     font-size: clamp(1.6rem, 7vw, 2.15rem);
   }
 
+  .hero-image-card {
+    min-height: 220px;
+  }
+
   .hero-copy,
   .hero-card-caption,
   .article-card-excerpt,
@@ -2213,6 +2234,7 @@ main {
   .category-pill {
     height: auto;
     padding: 0.75rem 0.95rem;
+    white-space: normal;
   }
 
   .world-region-grid {

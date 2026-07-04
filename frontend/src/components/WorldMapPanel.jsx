@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ComposableMap, Geographies, Geography, ZoomableGroup } from 'react-simple-maps'
 import { COUNTRIES } from './CountrySelector'
 
@@ -24,6 +24,7 @@ const REGION_LOOKUP = {
 }
 
 export default function WorldMapPanel({ country, headline, onCountrySelect }) {
+  const [mapSize, setMapSize] = useState({ width: 620, height: 290 })
   const selected = COUNTRIES.find((item) => item.code === country) || COUNTRIES[0]
   const activeRegionId = selected?.region ? REGION_LOOKUP[selected.region] || 'global' : 'global'
   const activeRegion = REGION_CONFIG.find((item) => item.id === activeRegionId) || REGION_CONFIG[0]
@@ -34,6 +35,24 @@ export default function WorldMapPanel({ country, headline, onCountrySelect }) {
   const supportedCodes = useMemo(() => new Set(COUNTRIES.map((item) => item.code.toUpperCase())), [])
   const displayName = selected ? `${selected.flag} ${selected.label}` : 'Global'
   const effectiveHeadline = headline || `Browse ${activeRegion.label.toLowerCase()} stories with a single tap.`
+
+  useEffect(() => {
+    const updateSize = () => {
+      if (typeof window === 'undefined') return
+      const viewportWidth = window.innerWidth
+      if (viewportWidth < 640) {
+        setMapSize({ width: Math.max(280, viewportWidth - 52), height: Math.max(200, Math.round((viewportWidth - 52) * 0.5)) })
+      } else if (viewportWidth < 960) {
+        setMapSize({ width: Math.min(500, viewportWidth - 80), height: 260 })
+      } else {
+        setMapSize({ width: 620, height: 290 })
+      }
+    }
+
+    updateSize()
+    window.addEventListener('resize', updateSize)
+    return () => window.removeEventListener('resize', updateSize)
+  }, [])
 
   const handleCountryClick = (geo) => {
     const code = geo.properties.ISO_A2?.toLowerCase()
@@ -58,7 +77,7 @@ export default function WorldMapPanel({ country, headline, onCountrySelect }) {
         <div className="world-map-card">
           <div className="world-map-visual" aria-label="Interactive world map">
             <div className="map-glow" />
-            <ComposableMap projectionConfig={{ scale: 110 }} width={620} height={290} className="world-map-svg">
+            <ComposableMap projectionConfig={{ scale: 110 }} width={mapSize.width} height={mapSize.height} className="world-map-svg">
               <ZoomableGroup center={[0, 20]} zoom={1.05}>
                 <Geographies geography={GEO_URL}>
                   {({ geographies }) =>
