@@ -146,6 +146,7 @@ html,
 
 body {
   margin: 0;
+  overflow-x: hidden;
 }
 
 body::before,
@@ -195,7 +196,7 @@ input {
   flex-wrap: wrap;
   row-gap: 0.75rem;
   gap: 1rem;
-  padding: 1rem 2rem;
+  padding: 1rem 1.25rem;
   background: var(--navbar-bg);
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(22px);
@@ -243,6 +244,28 @@ input {
   flex-wrap: wrap;
 }
 
+.mobile-nav-toggle {
+  display: none;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--text);
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.mobile-nav-overlay {
+  display: none;
+}
+
+.navbar-nav {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
 .navbar a,
 .theme-toggle {
   text-decoration: none;
@@ -268,18 +291,19 @@ input {
 
 main {
   flex: 1;
-  padding: 2rem;
+  padding: 1rem;
   max-width: 1440px;
   margin: 0 auto;
   position: relative;
   z-index: 1;
+  width: 100%;
 }
 
 .hero-panel {
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
   gap: 1.25rem;
-  padding: 1.6rem;
+  padding: 1.25rem;
   border-radius: 1.75rem;
   background: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(148, 163, 184, 0.16);
@@ -681,7 +705,7 @@ main {
 
 .search-panel {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.9rem;
 }
 
@@ -875,7 +899,7 @@ main {
 
 .dashboard-layout {
   display: grid;
-  grid-template-columns: 320px 1fr;
+  grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);
   gap: 1.5rem;
 }
 
@@ -1470,7 +1494,7 @@ main {
 
 .article-card {
   display: grid;
-  grid-template-columns: 205px 1fr;
+  grid-template-columns: 205px minmax(0, 1fr);
   gap: 1rem;
   padding: 1rem;
   border-radius: 1.6rem;
@@ -1592,13 +1616,13 @@ main {
   background: rgba(2, 6, 23, 0.72);
   display: grid;
   place-items: center;
-  padding: 1.5rem;
+  padding: 1rem;
   z-index: 100;
 }
 
 .reading-modal {
   width: min(960px, 100%);
-  max-height: 90vh;
+  max-height: min(90vh, 860px);
   overflow: auto;
   background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(30, 41, 59, 0.95));
   border: 1px solid var(--border);
@@ -1692,6 +1716,7 @@ main {
   font-weight: 700;
   cursor: pointer;
   padding: 0.95rem 1.2rem;
+  min-height: 44px;
 }
 
 .button.primary {
@@ -1943,15 +1968,254 @@ main {
   }
 }
 
+@media (max-width: 860px) {
+  .hero-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .search-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .search-panel button {
+    width: 100%;
+  }
+
+  .world-map-two-column {
+    grid-template-columns: 1fr;
+  }
+
+  .world-region-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 720px) {
+  .navbar {
+    padding: 0.9rem 1rem;
+  }
+
+  .mobile-nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .navbar-nav {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: min(88vw, 320px);
+    height: 100vh;
+    background: var(--navbar-bg);
+    padding: 5rem 1.25rem 1.5rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    border-left: 1px solid var(--border);
+    box-shadow: -16px 0 40px rgba(15, 23, 42, 0.16);
+    z-index: 60;
+  }
+
+  .navbar-nav.open {
+    transform: translateX(0);
+  }
+
+  .mobile-nav-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.48);
+    z-index: 55;
+    display: none;
+  }
+
+  .mobile-nav-overlay.open {
+    display: block;
+  }
+
+  .navbar-nav a,
+  .navbar-nav .theme-toggle {
+    width: 100%;
+    text-align: left;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .navbar a,
+  .theme-toggle {
+    padding: 0.8rem 1rem;
+  }
+
+  .hero-panel,
+  .summaries-hero {
+    padding: 1.2rem;
+  }
+
   .article-card {
     grid-template-columns: 1fr;
   }
+
   .article-card-media {
     min-height: 200px;
   }
-  .hero-panel,
-  .summaries-hero {
-    padding: 1.5rem;
+
+  .article-card-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .category-tabs {
+    gap: 0.5rem;
+  }
+
+  .category-pill {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .topic-alert-toggle,
+  .topic-chip,
+  .watchlist-form input,
+  .watchlist-form button,
+  .filter-chip,
+  .bookmark-pill,
+  .recent-search-chip {
+    min-height: 44px;
+  }
+
+  .watchlist-form {
+    flex-direction: column;
+  }
+
+  .stats-card,
+  .saved-card,
+  .summary-card,
+  .article-detail-card,
+  .loading-panel,
+  .no-results,
+  .error-panel {
+    padding: 1rem;
+  }
+
+  .reading-modal-backdrop {
+    padding: 0.75rem;
+  }
+
+  .reading-modal {
+    max-height: 100vh;
+    border-radius: 1rem;
+  }
+
+  .reading-content {
+    padding: 1rem;
+  }
+
+  .summary-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .summary-header > div {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .article-actions {
+    gap: 0.6rem;
+  }
+
+  .article-actions .button,
+  .article-actions .bookmark-pill {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .world-map-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .world-map-card {
+    padding: 0.5rem;
+  }
+
+  .world-map-visual {
+    min-height: 200px;
+  }
+
+  .world-country-row {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 480px) {
+  main {
+    padding: 0.75rem;
+  }
+
+  .navbar {
+    padding: 0.8rem 0.75rem;
+  }
+
+  .brand {
+    gap: 0.55rem;
+  }
+
+  .brand-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+  }
+
+  .brand h1 {
+    font-size: 0.95rem;
+  }
+
+  .brand p {
+    font-size: 0.72rem;
+  }
+
+  .breaking-ticker {
+    padding: 0.8rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .hero-panel h2 {
+    font-size: clamp(1.6rem, 7vw, 2.15rem);
+  }
+
+  .hero-copy,
+  .hero-card-caption,
+  .article-card-excerpt,
+  .article-detail-summary,
+  .insight-card p,
+  .world-map-body strong {
+    font-size: 0.95rem;
+  }
+
+  .search-panel input,
+  .search-panel button {
+    padding: 0.85rem 1rem;
+  }
+
+  .category-pill {
+    height: auto;
+    padding: 0.75rem 0.95rem;
+  }
+
+  .world-region-grid {
+    grid-template-columns: 1fr;
   }
 }

@@ -72,7 +72,7 @@ function SummariesPage() {
         <div className="summaries-grid">
           {savedSummaries.map((item) => (
             <article key={item.id} className="summary-card">
-              <img src={item.image || 'https://via.placeholder.com/400x220?text=No+Image'} alt={item.title} />
+              <img src={item.image || 'https://via.placeholder.com/400x220?text=No+Image'} alt={item.title} loading="lazy" decoding="async" />
               <div className="summary-card-body">
                 <div className="summary-card-meta">
                   <span>{item.source}</span>

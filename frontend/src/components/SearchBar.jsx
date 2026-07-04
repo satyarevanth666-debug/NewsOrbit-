@@ -14,6 +14,8 @@ export default function SearchBar({ value, onChange, onSubmit, recentSearches, o
           value={value}
           onChange={(event) => onChange(event.target.value)}
           aria-label="Search news"
+          autoComplete="off"
+          inputMode="search"
         />
         <button type="submit" className="button primary">
           Search

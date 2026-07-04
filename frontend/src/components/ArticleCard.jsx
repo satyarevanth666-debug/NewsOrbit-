@@ -20,7 +20,7 @@ export default function ArticleCard({ article, onClick, onBookmarkToggle, bookma
       className="article-card"
     >
       <div className="article-card-media">
-        <img src={imageUrl} alt={article.title} />
+        <img src={imageUrl} alt={article.title} loading="lazy" decoding="async" />
       </div>
       <div className="article-card-content">
         <p className="article-card-channel">{article.source?.name || 'Unknown source'}</p>
