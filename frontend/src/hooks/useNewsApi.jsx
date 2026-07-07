@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import axios from 'axios'
 
 const GNEWS_API_BASE = 'https://gnews.io/api/v4'
+const BACKEND_URL = (import.meta.env.VITE_BACKEND_URL || '').trim()
 const CACHE_KEY = 'newsDashboardCache'
 const DEFAULT_COUNTRY = 'us'
 const CATEGORIES = ['business', 'technology', 'sports', 'health', 'science', 'entertainment', 'general']
@@ -56,6 +57,34 @@ function setCache(value) {
 }
 
 async function fetchWithFallback({ apiKey, language, country, query, category }) {
+  // Prefer the configured backend URL, but also allow same-origin /api routes for Vercel deployments.
+  // If that fails, fall back to direct GNews calls when a client key is available.
+  const backendCandidates = [BACKEND_URL ? BACKEND_URL.replace(/\/$/, '') : '', '/api'].filter(Boolean)
+
+  for (const backend of backendCandidates) {
+    const params = {
+      q: query,
+      country,
+      category,
+      lang: language,
+      max: 18
+    }
+
+    try {
+      const resp = await axios.get(`${backend}/news`, { params })
+      const data = resp.data || {}
+      return Array.isArray(data.articles) ? data.articles : (Array.isArray(data) ? data : [])
+    } catch (backendError) {
+      const isLastAttempt = backend === backendCandidates[backendCandidates.length - 1]
+      if (isLastAttempt && !apiKey) {
+        throw backendError
+      }
+      if (isLastAttempt) {
+        console.warn('Backend news proxy failed, falling back to direct GNews request.', backendError.message)
+      }
+    }
+  }
+
   const params = {
     lang: language,
     country,
@@ -109,10 +138,6 @@ export default function useNewsApi() {
 
     try {
       const apiKey = import.meta.env.VITE_GNEWS_API_KEY
-      if (!apiKey) {
-        throw new Error('GNews API key is missing. Add VITE_GNEWS_API_KEY to .env.local.')
-      }
-
       const language = COUNTRY_LANGUAGE_MAP[country?.toLowerCase()] || 'en'
       const isCategory = CATEGORIES.includes(normalized)
       const items = await fetchWithFallback({

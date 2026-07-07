@@ -1,5 +1,5 @@
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || ''
-const SUMMARY_ENDPOINT = `${BACKEND_URL.replace(/\/$/, '')}/api/summarize`
+const BACKEND_URL = (import.meta.env.VITE_BACKEND_URL || '').trim()
+const SUMMARY_ENDPOINT = BACKEND_URL ? `${BACKEND_URL.replace(/\/$/, '')}/api/summarize` : '/api/summarize'
 
 function normalizeText(value) {
   if (!value) return ''

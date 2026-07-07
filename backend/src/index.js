@@ -2,6 +2,7 @@ import express from 'express'
 import cors from 'cors'
 import dotenv from 'dotenv'
 import { MongoClient } from 'mongodb'
+import { pathToFileURL } from 'url'
 
 dotenv.config()
 
@@ -9,6 +10,7 @@ const app = express()
 const DEFAULT_PORT = Number(process.env.PORT || 5000)
 const PORT_FALLBACKS = [DEFAULT_PORT, 5001, 5002, 5003, 5004, 5005]
 const mongoUri = process.env.MONGODB_URI
+const GNEWS_API_BASE = 'https://gnews.io/api/v4'
 const GEMINI_API_URL = process.env.GEMINI_API_URL || 'https://generativelanguage.googleapis.com/v1beta2/models/text-bison-001:generate'
 
 app.disable('x-powered-by')
@@ -312,6 +314,52 @@ app.post('/api/summarize', async (req, res) => {
   }
 })
 
+// Server-side proxy for GNews to keep API key secret and avoid exposing it in the client
+app.get('/api/news', async (req, res) => {
+  try {
+    const apiKey = process.env.GNEWS_API_KEY || process.env.VITE_GNEWS_API_KEY
+    if (!apiKey) return res.status(500).json({ error: 'GNews API key is missing on the server.' })
+
+    const { q, country = 'us', category, max = 18, lang } = req.query
+
+    const params = new URLSearchParams()
+    if (lang) params.set('lang', lang)
+    if (country) params.set('country', country)
+    params.set('max', String(max))
+    params.set('apikey', apiKey)
+
+    let url
+    if (category) {
+      params.set('category', category)
+      url = `${GNEWS_API_BASE}/top-headlines?${params.toString()}`
+    } else if (q) {
+      params.set('q', q)
+      url = `${GNEWS_API_BASE}/search?${params.toString()}`
+    } else {
+      params.set('category', 'general')
+      url = `${GNEWS_API_BASE}/top-headlines?${params.toString()}`
+    }
+
+    const response = await fetch(url)
+    const text = await response.text().catch(() => '')
+    let data = null
+    try {
+      data = text ? JSON.parse(text) : null
+    } catch (e) {
+      // fallthrough
+    }
+
+    if (!response.ok) {
+      return res.status(response.status).json({ error: data?.message || text || 'GNews fetch failed' })
+    }
+
+    return res.json(data)
+  } catch (err) {
+    console.error('News proxy error', err)
+    return res.status(500).json({ error: err.message || 'Server error fetching news.' })
+  }
+})
+
 app.use((err, req, res, next) => {
   console.error(err)
   res.status(500).json({ error: 'Unexpected server error.' })
@@ -348,4 +396,8 @@ async function startServer() {
   process.exit(1)
 }
 
-startServer()
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  startServer()
+}
+
+export default app
