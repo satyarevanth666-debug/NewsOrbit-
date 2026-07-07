@@ -59,7 +59,7 @@ function setCache(value) {
 async function fetchWithFallback({ apiKey, language, country, query, category }) {
   // Prefer the configured backend URL, but also allow same-origin /api routes for Vercel deployments.
   // If that fails, fall back to direct GNews calls when a client key is available.
-  const backendCandidates = [BACKEND_URL ? BACKEND_URL.replace(/\/$/, '') : '', '/api'].filter(Boolean)
+  const backendCandidates = [BACKEND_URL ? `${BACKEND_URL.replace(/\/$/, '')}/api` : '', '/api'].filter(Boolean)
 
   for (const backend of backendCandidates) {
     const params = {
